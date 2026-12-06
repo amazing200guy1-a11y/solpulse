@@ -36,6 +36,19 @@ flowchart LR
 
 ---
 
+## Screenshots
+
+### 1. Mathematical "Why Did It Move?" Storyboard & 24h OHLCV Chart
+![SolPulse Forensic Storyboard](assets/tab1-forensics.png)
+
+### 2. Solana Narrative & Sector Rotation Tracker
+![SolPulse Solana Sector Rotation](assets/tab2-sectors.png)
+
+### 3. C++17 Forensic Math Lab (5,000-Token Benchmark — 520x Faster)
+![SolPulse C++17 Forensic Lab](assets/tab3-lab.png)
+
+---
+
 ## Setup (`.env.example`)
 
 ```bash
