@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+cpp_forensics/*.dll
+cpp_forensics/*.so

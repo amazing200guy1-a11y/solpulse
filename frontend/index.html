@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolPulse · Mathematical "Why Did It Move?" &amp; Solana Data Stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #04070D;
+      --bg-gunmetal-top: #232C3B;
+      --bg-gunmetal-mid: #171E2A;
+      --bg-gunmetal-base: #0F131C;
+      --bg-tray: #0E131D;
+
+      --border: rgba(200, 220, 240, 0.10);
+      --border-chamfer: rgba(200, 220, 240, 0.18);
+      --border-hover: rgba(200, 220, 240, 0.34);
+
+      --text: #F8FAFC;
+      --text-platinum: #E2E8F0;
+      --text-slate: #94A3B8;
+      --text-muted: #64748B;
+
+      --pill-bg: #1E2838;
+      --pill-border: rgba(200, 220, 240, 0.20);
+      --pill-text: #D8E8F8;
+
+      --ok-text: #6EE7B7;
+      --ok-border: rgba(110, 231, 183, 0.32);
+      --ok-bg: rgba(16, 185, 129, 0.10);
+
+      --warn-text: #FDE68A;
+      --warn-border: rgba(253, 230, 138, 0.32);
+      --warn-bg: rgba(245, 158, 11, 0.10);
+
+      --err-text: #FDA4AF;
+      --err-border: rgba(253, 164, 175, 0.35);
+      --err-bg: rgba(225, 29, 72, 0.12);
+
+      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      -webkit-font-smoothing: antialiased;
+      background: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% -8%, rgba(35, 44, 59, 0.55) 0%, rgba(15, 19, 28, 0.22) 45%, transparent 75%),
+        linear-gradient(rgba(200, 220, 240, 0.014) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200, 220, 240, 0.014) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px 24px 64px; }
+    .titanium-card {
+      background: linear-gradient(180deg, var(--bg-gunmetal-top) 0%, var(--bg-gunmetal-mid) 52%, var(--bg-gunmetal-base) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--border-chamfer);
+    }
+    .recessed-tray {
+      background: var(--bg-tray);
+      border: 1px solid rgba(200, 220, 240, 0.08);
+      border-radius: var(--radius-lg);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--border);
+      gap: 16px; flex-wrap: wrap;
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 14px; }
+    .shield-crest {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(180deg, #273244 0%, #131924 100%);
+      border: 1px solid var(--border-chamfer);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-title {
+      font-size: 22px; font-weight: 800; letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #FFFFFF 20%, #E2E8F0 65%, #94A3B8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1;
+    }
+    .brand-sub { font-size: 11px; color: var(--text-slate); font-family: var(--font-mono); margin-top: 3px; }
+
+    .nav-tabs {
+      display: inline-flex; background: var(--bg-tray); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 4px; gap: 4px; flex-wrap: wrap;
+    }
+    .nav-tab {
+      font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+      padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid transparent;
+      background: transparent; color: var(--text-slate); cursor: pointer; transition: all var(--transition);
+    }
+    .nav-tab.active {
+      background: linear-gradient(180deg, #263144 0%, #171E2C 100%);
+      border-color: var(--border-chamfer); color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: var(--pill-bg); border: 1px solid var(--pill-border);
+      font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--pill-text);
+    }
+    .status-pill.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .status-pill.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+
+    .btn {
+      font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+      padding: 9px 15px; border-radius: var(--radius-md); cursor: pointer;
+      border: 1px solid var(--border-chamfer);
+      background: linear-gradient(180deg, #202938 0%, #141A24 100%);
+      color: var(--text-platinum); transition: all var(--transition);
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-hover); transform: translateY(-1px); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: var(--radius-sm); }
+    .btn-platinum { background: linear-gradient(180deg, #F8FAFC 0%, #CBD5E1 100%); color: #090D14; border: 1px solid #FFFFFF; font-weight: 700; }
+
+    .titanium-input {
+      background: var(--bg-tray); border: 1px solid var(--border-chamfer); color: var(--text);
+      padding: 9px 13px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12px; min-width: 310px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .panel-pad { padding: 20px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    .field-label { font-size: 10px; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-slate); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card { padding: 16px 18px; }
+    .kpi-val { font-size: 20px; font-weight: 800; font-family: var(--font-mono); margin-top: 5px; color: var(--text); }
+    .kpi-sub { font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); margin-top: 3px; }
+
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .status-line {
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-slate);
+      margin-bottom: 16px; padding: 8px 12px; background: var(--bg-tray);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+    }
+
+    .split { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
+
+    .thread-box {
+      background: #070B12; border: 1px solid var(--border-chamfer); border-radius: var(--radius-md);
+      padding: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--text-platinum);
+      white-space: pre-wrap; line-height: 1.55; margin-bottom: 10px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    th { font-family: var(--font-mono); color: var(--text-slate); font-weight: 600; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    td { font-family: var(--font-mono); font-size: 12px; color: var(--text-platinum); }
+    code { font-family: var(--font-mono); font-size: 12px; background: var(--bg-tray); border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; color: var(--pill-text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-cluster">
+        <div class="shield-crest" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M3 12H7L10 4L14 20L17 12H21" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SOLPULSE</div>
+          <div class="brand-sub">MATHEMATICAL "WHY DID IT MOVE?" &amp; SOLANA DATA STORY ENGINE</div>
+        </div>
+      </div>
+
+      <div class="nav-tabs" role="tablist">
+        <button class="nav-tab active" onclick="switchTab('forensics', this)">Why Did It Move?</button>
+        <button class="nav-tab" onclick="switchTab('sectors', this)">Solana Sector Rotation</button>
+        <button class="nav-tab" onclick="switchTab('lab', this)">C++17 Forensic Lab</button>
+      </div>
+
+      <a class="status-pill" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">DATA BY COINGECKO API</a>
+    </header>
+
+    <!-- TAB 1: WHY DID IT MOVE -->
+    <div id="tab-forensics" class="tab-panel active">
+      <div id="pool-chips" class="controls"></div>
+      <div class="controls">
+        <input type="text" class="titanium-input" id="pool-input" placeholder="Paste any Solana pool address..." />
+        <button class="btn btn-platinum" onclick="analyzePool()">Explain Why It Moved</button>
+      </div>
+      <div class="status-line" id="forensic-status">Loading trending Solana pools from CoinGecko...</div>
+
+      <div class="titanium-card panel-pad" style="margin-bottom: 18px;">
+        <div class="section-head">
+          <div class="section-title" id="story-headline">Forensic Move Attribution</div>
+          <span class="status-pill ok" id="catalyst-pill">-</span>
+        </div>
+        <p id="story-narrative" style="color:var(--text-platinum); font-size:15px; line-height:1.6;">
+          Select a trending Solana pool above to compute OLS beta vs SOL, hourly Z-scores, and Amihud illiquidity.
+        </p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="titanium-card kpi-card">
+          <div class="field-label">SOL Beta vs Alpha</div>
+          <div class="kpi-val" id="kpi-alpha">-</div>
+          <div class="kpi-sub" id="kpi-beta">SOL Beta: -</div>
+        </div>
+        <div class="titanium-card kpi-card">
+          <div class="field-label">Hourly Return &amp; Vol Z-Score</div>
+          <div class="kpi-val" id="kpi-rz">-</div>
+          <div class="kpi-sub" id="kpi-vz">Volume Shock: -</div>
+        </div>
+        <div class="titanium-card kpi-card">
+          <div class="field-label">Amihud Illiquidity</div>
+          <div class="kpi-val" id="kpi-amihud">-</div>
+          <div class="kpi-sub" id="kpi-flow">Buy Pressure: -</div>
+        </div>
+        <div class="titanium-card kpi-card">
+          <div class="field-label">C++17 Forensic Engine</div>
+          <div class="kpi-val" id="kpi-cpp">-</div>
+          <div class="kpi-sub" id="kpi-engine">-</div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="titanium-card panel-pad">
+          <div class="section-head">
+            <div class="section-title">24h Hourly Price &amp; Volume Shock Chart</div>
+            <span class="status-pill" id="chart-pool-label">COINGECKO OHLCV</span>
+          </div>
+          <div class="recessed-tray" style="padding:14px;">
+            <canvas id="ohlcv-canvas" width="640" height="230" style="width:100%; height:230px;"></canvas>
+          </div>
+        </div>
+
+        <div class="titanium-card panel-pad">
+          <div class="section-head">
+            <div class="section-title">Shareable X Thread / Media Brief</div>
+            <button class="btn btn-sm btn-platinum" onclick="copyThread()">Copy Thread</button>
+          </div>
+          <div class="thread-box" id="x-thread-box">Loading data story...</div>
+          <div class="field-label" id="copy-msg" style="color:var(--ok-text);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SOLANA SECTOR ROTATION -->
+    <div id="tab-sectors" class="tab-panel">
+      <div class="controls">
+        <button class="btn btn-platinum" onclick="loadSectors()">Refresh Sector Rotation</button>
+      </div>
+      <div class="titanium-card panel-pad">
+        <div class="section-head">
+          <div class="section-title">CoinGecko Narrative &amp; Category Rotation (24h)</div>
+          <span class="status-pill" id="sectors-count">-</span>
+        </div>
+        <div class="recessed-tray table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Narrative / Category</th>
+                <th>24h Cap Change</th>
+                <th>Market Cap</th>
+                <th>24h Volume</th>
+              </tr>
+            </thead>
+            <tbody id="sectors-body">
+              <tr><td colspan="4" style="color:var(--text-muted)">Loading CoinGecko categories...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: C++17 FORENSIC MATH LAB -->
+    <div id="tab-lab" class="tab-panel">
+      <div class="controls">
+        <button class="btn btn-platinum" onclick="runForensicBenchmark()">Run 5,000-Token C++17 Attribution Benchmark</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="titanium-card kpi-card">
+          <div class="field-label">Tokens Attributed</div>
+          <div class="kpi-val" id="bench-count">-</div>
+          <div class="kpi-sub">24-Hour OLS + Z-Score</div>
+        </div>
+        <div class="titanium-card kpi-card">
+          <div class="field-label">C++17 Native Time</div>
+          <div class="kpi-val" id="bench-cpp" style="color:var(--ok-text)">-</div>
+          <div class="kpi-sub" id="bench-eng">-</div>
+        </div>
+        <div class="titanium-card kpi-card">
+          <div class="field-label">Python Loop Time</div>
+          <div class="kpi-val" id="bench-py" style="color:var(--warn-text)">-</div>
+          <div class="kpi-sub">Interpreted Baseline</div>
+        </div>
+        <div class="titanium-card kpi-card">
+          <div class="field-label">Speedup</div>
+          <div class="kpi-val" id="bench-speedup">-</div>
+          <div class="kpi-sub">Zero-Hallucination Math</div>
+        </div>
+      </div>
+      <div class="titanium-card panel-pad">
+        <div class="section-head">
+          <div class="section-title">Quantitative Attribution Equations</div>
+          <span class="status-pill ok">C++17 &rarr; DATA STORY</span>
+        </div>
+        <p style="color:var(--text-slate); font-size:14px; line-height:1.65;">
+          <code>cpp_forensics/move_math.cpp</code> computes OLS regression beta against SOL <code>cov(r_i, r_sol) / var(r_sol)</code>,
+          decoupled idiosyncratic alpha <code>R_total - beta * R_sol</code>, hourly return and volume shock Z-scores,
+          and Amihud illiquidity <code>|r_t| / vol_t</code> so every media narrative is mathematically verifiable.
+        </p>
+      </div>
+    </div>
+
+    <footer style="margin-top:28px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">
+      <span>SolPulse &middot; Mathematical "Why Did It Move?" &amp; Solana Sector Stories</span>
+      <span>Market, OHLCV &amp; Category Data Powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" style="color:var(--text-platinum);">CoinGecko API</a></span>
+    </footer>
+  </div>
+
+  <script>
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+      if (name === 'sectors' && document.getElementById('sectors-count').textContent === '-') {
+        loadSectors();
+      }
+      if (name === 'lab' && document.getElementById('bench-count').textContent === '-') {
+        runForensicBenchmark();
+      }
+    }
+
+    function fmtUsd(n) {
+      return '$' + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function drawCandles(candles) {
+      const canvas = document.getElementById('ohlcv-canvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      if (!candles || candles.length < 2) return;
+
+      const highs = candles.map(c => c.high);
+      const lows = candles.map(c => c.low);
+      const maxP = Math.max(...highs);
+      const minP = Math.min(...lows);
+      const span = Math.max(1e-12, maxP - minP);
+      const maxV = Math.max(1, ...candles.map(c => c.volume));
+
+      const pad = 16;
+      const chartH = h - 55;
+      const step = (w - pad * 2) / candles.length;
+
+      candles.forEach((c, idx) => {
+        const x = pad + idx * step + step * 0.5;
+        const isUp = c.close >= c.open;
+        const color = isUp ? '#6EE7B7' : '#FDA4AF';
+
+        // Volume bar at bottom
+        const vh = (c.volume / maxV) * 38;
+        ctx.fillStyle = isUp ? 'rgba(110, 231, 183, 0.25)' : 'rgba(253, 164, 175, 0.25)';
+        ctx.fillRect(x - step * 0.3, h - vh - 6, step * 0.6, vh);
+
+        // Wick
+        const yHigh = 10 + (1 - (c.high - minP) / span) * chartH;
+        const yLow = 10 + (1 - (c.low - minP) / span) * chartH;
+        const yOpen = 10 + (1 - (c.open - minP) / span) * chartH;
+        const yClose = 10 + (1 - (c.close - minP) / span) * chartH;
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, yHigh);
+        ctx.lineTo(x, yLow);
+        ctx.stroke();
+
+        // Body
+        ctx.fillStyle = color;
+        const top = Math.min(yOpen, yClose);
+        const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillRect(x - step * 0.28, top, step * 0.56, bodyH);
+      });
+    }
+
+    async function analyzePool(addrOverride) {
+      const addr = (addrOverride || document.getElementById('pool-input').value || '').trim();
+      if (!addr) return;
+      document.getElementById('pool-input').value = addr;
+      document.getElementById('forensic-status').textContent = `Computing C++17 beta, Z-scores & Amihud forensics for ${addr.slice(0, 10)}...`;
+      try {
+        const res = await fetch(`/api/forensics/${encodeURIComponent(addr)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Forensic lookup failed');
+
+        const m = data.metrics;
+        document.getElementById('story-headline').textContent = data.story.headline;
+        document.getElementById('story-narrative').textContent = data.story.narrative;
+        document.getElementById('catalyst-pill').textContent = m.catalyst_class;
+        document.getElementById('kpi-alpha').textContent = `${m.alpha_24h_pct >= 0 ? '+' : ''}${m.alpha_24h_pct}% Alpha`;
+        document.getElementById('kpi-beta').textContent = `SOL Beta: ${m.beta_to_sol}x`;
+        document.getElementById('kpi-rz').textContent = `${m.return_z_score >= 0 ? '+' : ''}${m.return_z_score}σ`;
+        document.getElementById('kpi-vz').textContent = `Volume Shock: ${m.volume_z_score >= 0 ? '+' : ''}${m.volume_z_score}σ`;
+        document.getElementById('kpi-amihud').textContent = m.amihud_illiq;
+        document.getElementById('kpi-flow').textContent = `Buy Pressure: ${m.buy_pressure_pct}%`;
+        document.getElementById('kpi-cpp').textContent = `${data.cpp_elapsed_ms} ms`;
+        document.getElementById('kpi-engine').textContent = `${data.engine} (${data.cpp_elapsed_us} us)`;
+        document.getElementById('chart-pool-label').textContent = `${data.name} (24H OHLCV)`;
+        document.getElementById('x-thread-box').textContent = data.story.x_thread;
+        document.getElementById('copy-msg').textContent = '';
+
+        drawCandles(data.candles);
+        document.getElementById('forensic-status').textContent =
+          `Attribution complete in ${data.cpp_elapsed_ms} ms (${data.engine}) for ${data.name}.`;
+      } catch (err) {
+        document.getElementById('forensic-status').textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function initTrending() {
+      try {
+        const res = await fetch('/api/trending-pools');
+        const data = await res.json();
+        const pools = data.pools || [];
+        document.getElementById('pool-chips').innerHTML = pools.slice(0, 6).map(p =>
+          `<button class="btn btn-sm" onclick="analyzePool('${p.pool_address}')">${p.name} (${p.price_change_24h_pct >= 0 ? '+' : ''}${p.price_change_24h_pct.toFixed(1)}%)</button>`
+        ).join('');
+        if (pools.length > 0) {
+          analyzePool(pools[0].pool_address);
+        }
+      } catch (err) {
+        document.getElementById('forensic-status').textContent = 'Error loading pools: ' + err.message;
+      }
+    }
+
+    function copyThread() {
+      const txt = document.getElementById('x-thread-box').textContent;
+      navigator.clipboard.writeText(txt).then(() => {
+        document.getElementById('copy-msg').textContent = 'Copied X thread to clipboard!';
+      });
+    }
+
+    async function loadSectors() {
+      const body = document.getElementById('sectors-body');
+      body.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted)">Loading CoinGecko categories...</td></tr>';
+      try {
+        const res = await fetch('/api/sectors');
+        const data = await res.json();
+        document.getElementById('sectors-count').textContent = (data.count ?? 0) + ' SECTORS';
+        body.innerHTML = (data.sectors || []).map(s => `
+          <tr>
+            <td style="color:var(--text); font-weight:600;">${s.name}</td>
+            <td style="color:${s.market_cap_change_24h >= 0 ? 'var(--ok-text)' : 'var(--err-text)'}">${s.market_cap_change_24h >= 0 ? '+' : ''}${s.market_cap_change_24h}%</td>
+            <td>${fmtUsd(s.market_cap_usd)}</td>
+            <td>${fmtUsd(s.volume_24h_usd)}</td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        body.innerHTML = `<tr><td colspan="4" style="color:var(--err-text)">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function runForensicBenchmark() {
+      try {
+        const res = await fetch('/api/benchmark/forensics?batch_count=5000');
+        const data = await res.json();
+        const cppMs = Math.max(0.0001, Number(data.cpp_elapsed_ms || 0.001));
+        const speedup = Math.round(Number(data.python_loop_ms || 0) / cppMs);
+        document.getElementById('bench-count').textContent = Number(data.batch_count).toLocaleString();
+        document.getElementById('bench-cpp').textContent = `${data.cpp_elapsed_ms} ms`;
+        document.getElementById('bench-eng').textContent = `${data.engine} (${data.cpp_elapsed_us} us)`;
+        document.getElementById('bench-py').textContent = `${data.python_loop_ms} ms`;
+        document.getElementById('bench-speedup').textContent = `${speedup}x Faster`;
+      } catch (_) {}
+    }
+
+    initTrending();
+  </script>
+</body>
+</html>
