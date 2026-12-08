@@ -16,7 +16,7 @@
 
 | Step | What to do | What you should see |
 | :--- | :--- | :--- |
-| **1** | Open https://solpulse-rg3e.onrender.com *(allow ~25s cold start on free tier)* | **24h Candlestick Storyboard**, live `OLS Beta`, `Alpha`, `Z-Score`, and `Amihud Illiquidity` |
+| **1** | Open https://solpulse-rg3e.onrender.com | **24h Candlestick Storyboard**, live `OLS Beta`, `Alpha`, `Z-Score`, and `Amihud Illiquidity` |
 | **2** | Switch to **Solana Sector Rotation** | Live category leaders ranked cleanly from CoinGecko Categories |
 | **3** | Open **Forensic Math Lab** | Compiled `g++ -O3` benchmark computing statistical attribution across **5,000 tokens** |
 
@@ -26,7 +26,7 @@
 | :--- | :--- |
 | Live CoinGecko 24h pool OHLCV, SOL benchmark curve, and `/coins/categories` data | Forensic verdict & X-thread summaries are generated **deterministically** in C++/Python from real OHLCV stats — no fabricated social claims |
 | Compiled **C++17 (`g++ -O3`)** OLS Beta / Z-Score / Amihud kernel | SolPulse does **not** auto-post to X via bots; one-click opens the pre-filled thread for the user to review & post |
-| Local verification suite: `python -m pytest` (**3 passed**) & live `/api/health` (**200 OK**) | Render free tier sleeps when idle (~20–30s first wake) |
+| Local verification suite: `python -m pytest` (**3 passed**) & live `/api/health` (**200 OK**) | Category & pool OHLCV endpoints depend on live CoinGecko API availability at request time |
 
 ---
 
